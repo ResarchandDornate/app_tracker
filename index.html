@@ -1369,68 +1369,67 @@
 
     function tick() {
       time++;
-      introProgress = Math.min(1, introProgress + 0.018);
-      const ease = 1 - Math.pow(1 - introProgress, 3); // cubic ease out
+      introProgress = Math.min(1, introProgress + 0.006);
+      const ease = 1 - Math.pow(1 - introProgress, 4); // slow cubic ease in
 
       nodes.forEach(n => {
         if (n.fixed || n === dragNode) return;
 
-        // Spring to target position
+        // Gentle spring to target
         if (n.tx !== undefined) {
-          n.vx += (n.tx - n.x) * 0.03;
-          n.vy += (n.ty - n.y) * 0.03;
+          n.vx += (n.tx - n.x) * 0.008;
+          n.vy += (n.ty - n.y) * 0.008;
         }
 
-        // Repel from other nodes
+        // Soft repulsion from other nodes
         nodes.forEach(m => {
           if (m === n) return;
           const dx = n.x - m.x, dy = n.y - m.y;
           const dist = Math.sqrt(dx * dx + dy * dy) || 1;
           const minDist = (n.radius + m.radius) * 2.5;
           if (dist < minDist) {
-            const force = (minDist - dist) / dist * 0.5;
+            const force = (minDist - dist) / dist * 0.12;
             n.vx += dx * force;
             n.vy += dy * force;
           }
         });
 
-        // Keep in bounds
+        // Keep in bounds gently
         const pad = n.radius + 10;
-        if (n.x < pad) n.vx += 2;
-        if (n.x > W - pad) n.vx -= 2;
-        if (n.y < pad) n.vy += 2;
-        if (n.y > H - pad) n.vy -= 2;
+        if (n.x < pad) n.vx += 0.5;
+        if (n.x > W - pad) n.vx -= 0.5;
+        if (n.y < pad) n.vy += 0.5;
+        if (n.y > H - pad) n.vy -= 0.5;
 
-        // Gentle floating
-        n.vx += Math.sin(time * 0.01 + n.x * 0.01) * 0.02;
-        n.vy += Math.cos(time * 0.012 + n.y * 0.01) * 0.02;
+        // Very slow breathing float
+        n.vx += Math.sin(time * 0.002 + n.x * 0.005) * 0.004;
+        n.vy += Math.cos(time * 0.0025 + n.y * 0.005) * 0.004;
 
-        // Damping
-        n.vx *= 0.92;
-        n.vy *= 0.92;
+        // Heavy damping for smooth motion
+        n.vx *= 0.96;
+        n.vy *= 0.96;
         n.x += n.vx * ease;
         n.y += n.vy * ease;
       });
 
-      // Spawn particles along edges
-      if (time % 8 === 0 && introProgress > 0.5) {
+      // Spawn particles less frequently
+      if (time % 30 === 0 && introProgress > 0.6) {
         const e = edges[Math.floor(Math.random() * edges.length)];
         particles.push({
           x: e.from.x, y: e.from.y,
           tx: e.to.x, ty: e.to.y,
-          progress: 0, speed: 0.008 + Math.random() * 0.012,
-          color: e.color, alpha: 0.8
+          progress: 0, speed: 0.003 + Math.random() * 0.004,
+          color: e.color, alpha: 0.6
         });
       }
 
-      // Update particles
+      // Update particles slowly
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.progress += p.speed;
-        p.x = p.x + (p.tx - p.x) * p.speed * 3;
-        p.y = p.y + (p.ty - p.y) * p.speed * 3;
+        p.x = p.x + (p.tx - p.x) * p.speed * 1.5;
+        p.y = p.y + (p.ty - p.y) * p.speed * 1.5;
         if (p.progress >= 1) { particles.splice(i, 1); continue; }
-        // Re-target moving nodes
         const edge = edges.find(e => e.color === p.color);
         if (edge) { p.tx = edge.to.x; p.ty = edge.to.y; }
       }
@@ -1498,7 +1497,7 @@
 
         if (n.type === 'root') {
           // Root: gradient circle with pulse
-          const pulse = 1 + Math.sin(time * 0.05) * 0.04;
+          const pulse = 1 + Math.sin(time * 0.015) * 0.025;
           const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * pulse * 1.8);
           grad.addColorStop(0, n.color + '40');
           grad.addColorStop(1, n.color + '00');
