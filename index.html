@@ -405,6 +405,173 @@
       margin-top: 12px;
     }
 
+    /* Tree Diagram */
+    .tree-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tree-container {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 20px 0 40px;
+    }
+
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tree-root {
+      background: var(--accent);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 0;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+    }
+
+    .tree-connector-vertical {
+      width: 2px;
+      height: 40px;
+      background: var(--border);
+    }
+
+    .tree-branches {
+      display: flex;
+      gap: 0;
+      position: relative;
+      justify-content: center;
+    }
+
+    .tree-branches::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      height: 2px;
+      background: var(--border);
+      left: calc(50% / var(--branch-count) + 40px);
+      right: calc(50% / var(--branch-count) + 40px);
+    }
+
+    .tree-branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 180px;
+      padding: 0 12px;
+      position: relative;
+    }
+
+    .tree-branch::before {
+      content: '';
+      width: 2px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .tree-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 150px;
+      position: relative;
+    }
+
+    .tree-group .group-count {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      font-size: 11px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .tree-children-connector {
+      width: 2px;
+      height: 16px;
+      background: var(--border);
+    }
+
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tree-node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      min-width: 150px;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tree-node:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(99,102,241,0.2);
+    }
+
+    .tree-node.clickable {
+      cursor: pointer;
+    }
+
+    .tree-node .node-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tree-node .node-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .tree-node .node-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tree-node .node-status.st-live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .tree-node .node-status.st-testing { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+    .tree-node .node-status.st-in-progress { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+    .tree-node .node-status.st-planning { background: var(--purple); box-shadow: 0 0 6px var(--purple); }
+    .tree-node .node-status.st-degraded { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+    .tree-node .link-icon {
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      color: var(--accent);
+    }
+    .tree-node:hover .link-icon { opacity: 1; }
+
     @media (max-width: 768px) {
       .header { padding: 16px; }
       .container { padding: 16px; }
@@ -430,6 +597,7 @@
 <div class="tabs">
   <div class="tab active" data-tab="registry">App Registry</div>
   <div class="tab" data-tab="changelog">Change Log</div>
+  <div class="tab" data-tab="treemap">Tree Map</div>
   <div class="tab" data-tab="summary">Summary</div>
 </div>
 
@@ -478,6 +646,7 @@
             <th data-sort="database">Database <span class="sort-icon">&#x25B4;</span></th>
             <th data-sort="appOwner">Owner <span class="sort-icon">&#x25B4;</span></th>
             <th data-sort="status">Status <span class="sort-icon">&#x25B4;</span></th>
+            <th>Notes</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -527,6 +696,22 @@
 </div>
 
 <!-- ===== SUMMARY TAB ===== -->
+<!-- ===== TREE MAP TAB ===== -->
+<div class="tab-content" id="tab-treemap">
+  <div class="container">
+    <div class="tree-controls">
+      <span style="font-size:13px;color:var(--text-muted);">Group by:</span>
+      <select class="filter-select" id="treeGroupBy">
+        <option value="appType">App Type</option>
+        <option value="environment">Environment</option>
+        <option value="status">Status</option>
+        <option value="appOwner">Owner</option>
+      </select>
+    </div>
+    <div class="tree-container" id="treeContainer"></div>
+  </div>
+</div>
+
 <div class="tab-content" id="tab-summary">
   <div class="container">
     <h2 style="margin-bottom:20px;">Deployment Summary Dashboard</h2>
@@ -712,7 +897,11 @@
     const opts = { method, headers: { 'Content-Type': 'application/json' } };
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(url, opts);
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+      const text = await res.text();
+      console.error('API Error:', res.status, text);
+      throw new Error(res.status + ': ' + text.slice(0, 200));
+    }
     return res.json();
   }
 
@@ -767,11 +956,12 @@
         api('/api/apps'),
         api('/api/changelog')
       ]);
-      data.appRegistry = apps.map(mapApp);
-      data.changeLog = logs.map(mapChangeLog);
+      data.appRegistry = (Array.isArray(apps) ? apps : []).map(mapApp);
+      data.changeLog = (Array.isArray(logs) ? logs : []).map(mapChangeLog);
+      showToast('Data loaded');
     } catch (err) {
       console.error('Failed to fetch data:', err);
-      showToast('Failed to load data from server');
+      showToast('Error: ' + err.message);
     }
     loading = false;
     renderRegistry();
@@ -789,6 +979,7 @@
       if (tab.dataset.tab === 'registry') { document.getElementById('addBtn').style.display = ''; }
       else { document.getElementById('addBtn').style.display = 'none'; }
       if (tab.dataset.tab === 'summary') renderSummaryTab();
+      if (tab.dataset.tab === 'treemap') renderTreeMap();
     });
   });
 
@@ -858,6 +1049,7 @@
         <td>${a.database || '—'}</td>
         <td><div class="owner-cell"><div class="avatar" style="background:${getAvatarColor(a.appOwner)}">${getInitials(a.appOwner)}</div>${a.appOwner || '—'}</div></td>
         <td>${getStatusBadge(a.status)}</td>
+        <td title="${(a.notes || '').replace(/"/g, '&quot;')}">${a.notes || '—'}</td>
         <td>
           <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="editApp(${a.id})">Edit</button>
           <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="deleteApp(${a.id})">Del</button>
@@ -1160,6 +1352,84 @@
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
     }
   });
+
+  // ===== TREE MAP =====
+  function renderTreeMap() {
+    const groupBy = document.getElementById('treeGroupBy').value;
+    const apps = data.appRegistry;
+    const container = document.getElementById('treeContainer');
+
+    // Group apps
+    const groups = {};
+    apps.forEach(a => {
+      const key = a[groupBy] || 'Unassigned';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(a);
+    });
+
+    const groupKeys = Object.keys(groups).sort();
+
+    // Build tree HTML
+    let html = '<div class="tree">';
+
+    // Root node
+    html += '<div class="tree-root">Ornate Deployment Tracker</div>';
+    html += '<div class="tree-connector-vertical"></div>';
+
+    // Branches
+    html += `<div class="tree-branches" style="--branch-count:${groupKeys.length}">`;
+
+    // Horizontal connector line (done via SVG for accuracy)
+    html += `<svg style="position:absolute;top:0;left:0;width:100%;height:2px;overflow:visible;"><line x1="${groupKeys.length > 1 ? '50' : '50'}%" y1="0" x2="${groupKeys.length > 1 ? '50' : '50'}%" y2="0" stroke="transparent"/></svg>`;
+
+    // Draw the horizontal connector manually
+    if (groupKeys.length > 1) {
+      html += `<svg class="tree-h-line" style="position:absolute;top:0;left:0;width:100%;height:2px;pointer-events:none;">
+        <line x1="${100 / (groupKeys.length * 2)}%" y1="1" x2="${100 - 100 / (groupKeys.length * 2)}%" y2="1" stroke="#2e3347" stroke-width="2"/>
+      </svg>`;
+    }
+
+    groupKeys.forEach(key => {
+      const groupApps = groups[key];
+
+      html += '<div class="tree-branch">';
+
+      // Group header
+      html += `<div class="tree-group">${key}<span class="group-count">${groupApps.length}</span></div>`;
+
+      // Connector to children
+      html += '<div class="tree-children-connector"></div>';
+
+      // App nodes
+      html += '<div class="tree-children">';
+      groupApps.forEach(app => {
+        const statusClass = 'st-' + (app.status || '').toLowerCase().replace(/\s+/g, '-');
+        const hasUrl = app.deploymentUrl && app.deploymentUrl.startsWith('http');
+        const clickAttr = hasUrl
+          ? `onclick="window.open('${app.deploymentUrl.replace(/'/g, "\\'")}', '_blank')" class="tree-node clickable"`
+          : 'class="tree-node"';
+
+        html += `<div ${clickAttr} title="${hasUrl ? app.deploymentUrl : 'No URL available'}">
+          <span class="node-status ${statusClass}"></span>
+          <div>
+            <div class="node-name">${app.appName}</div>
+            <div class="node-meta">${app.appOwner || '—'}</div>
+          </div>
+          ${hasUrl ? '<span class="link-icon">&#x2197;</span>' : ''}
+        </div>`;
+      });
+      html += '</div>'; // tree-children
+
+      html += '</div>'; // tree-branch
+    });
+
+    html += '</div>'; // tree-branches
+    html += '</div>'; // tree
+
+    container.innerHTML = html;
+  }
+
+  document.getElementById('treeGroupBy').addEventListener('change', renderTreeMap);
 
   // ===== INIT — Load from Neon DB =====
   fetchAllData();
