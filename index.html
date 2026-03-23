@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ornate App Deployment Tracker</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #242836;
+      --border: #2e3347;
+      --text: #e4e4e7;
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,0.12);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234,179,8,0.12);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59,130,246,0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.12);
+      --orange: #f97316;
+      --orange-bg: rgba(249,115,22,0.12);
+      --purple: #a855f7;
+      --purple-bg: rgba(168,85,247,0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 500;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { border-color: var(--red); color: var(--red); }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .container { padding: 24px 32px; }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .summary-card .count {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .summary-card .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      width: 260px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    select.filter-select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    select.filter-select:focus { border-color: var(--accent); }
+
+    /* Table */
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); }
+    th .sort-icon { margin-left: 4px; opacity: 0.4; }
+    th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: rgba(99,102,241,0.04); }
+
+    /* Status badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-live { background: var(--green-bg); color: var(--green); }
+    .badge-testing { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-in-progress { background: var(--blue-bg); color: var(--blue); }
+    .badge-planning { background: var(--purple-bg); color: var(--purple); }
+    .badge-degraded { background: var(--red-bg); color: var(--red); }
+
+    .env-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .env-production { background: var(--green-bg); color: var(--green); }
+    .env-development { background: var(--blue-bg); color: var(--blue); }
+    .env-staging { background: var(--orange-bg); color: var(--orange); }
+    .env-planning { background: var(--purple-bg); color: var(--purple); }
+
+    .change-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .change-deployment { background: var(--green-bg); color: var(--green); }
+    .change-hotfix { background: var(--orange-bg); color: var(--orange); }
+    .change-rollback { background: var(--red-bg); color: var(--red); }
+    .change-initial { background: var(--blue-bg); color: var(--blue); }
+
+    a.url-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+    }
+    a.url-link:hover { text-decoration: underline; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--green);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Owner avatars */
+    .owner-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+
+    .rollback-yes { color: var(--red); font-weight: 600; }
+    .rollback-no { color: var(--green); }
+
+    /* Export banner */
+    .export-info {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .header { padding: 16px; }
+      .container { padding: 16px; }
+      .tabs { padding: 0 16px; overflow-x: auto; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .filters { flex-direction: column; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span>Ornate</span> Deployment Tracker</h1>
+  <div class="header-actions">
+    <button class="btn" onclick="exportJSON()">Export JSON</button>
+    <button class="btn" onclick="exportCSV()">Export CSV</button>
+    <button class="btn btn-primary" id="addBtn" onclick="openAddModal()">+ Add App</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="registry">App Registry</div>
+  <div class="tab" data-tab="changelog">Change Log</div>
+  <div class="tab" data-tab="summary">Summary</div>
+</div>
+
+<!-- ===== APP REGISTRY TAB ===== -->
+<div class="tab-content active" id="tab-registry">
+  <div class="container">
+    <div class="summary-grid" id="summaryCards"></div>
+
+    <div class="filters">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search apps, owners, tech stack...">
+      <select class="filter-select" id="filterStatus">
+        <option value="">All Statuses</option>
+        <option value="Live">Live</option>
+        <option value="Testing">Testing</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Planning">Planning</option>
+      </select>
+      <select class="filter-select" id="filterEnv">
+        <option value="">All Environments</option>
+        <option value="Production">Production</option>
+        <option value="Development">Development</option>
+        <option value="Staging">Staging</option>
+        <option value="Planning">Planning</option>
+      </select>
+      <select class="filter-select" id="filterOwner">
+        <option value="">All Owners</option>
+      </select>
+      <select class="filter-select" id="filterType">
+        <option value="">All Types</option>
+        <option value="Web App">Web App</option>
+        <option value="Mobile App">Mobile App</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="id"># <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="appName">App Name <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="appType">Type <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="techStack">Tech Stack <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="environment">Environment <span class="sort-icon">&#x25B4;</span></th>
+            <th>URL</th>
+            <th data-sort="serverCloud">Server <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="database">Database <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="appOwner">Owner <span class="sort-icon">&#x25B4;</span></th>
+            <th data-sort="status">Status <span class="sort-icon">&#x25B4;</span></th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="registryBody"></tbody>
+      </table>
+    </div>
+    <div class="export-info" id="recordCount"></div>
+  </div>
+</div>
+
+<!-- ===== CHANGE LOG TAB ===== -->
+<div class="tab-content" id="tab-changelog">
+  <div class="container">
+    <div class="filters">
+      <input type="text" class="search-input" id="clSearchInput" placeholder="Search changes...">
+      <select class="filter-select" id="clFilterType">
+        <option value="">All Types</option>
+        <option value="Deployment">Deployment</option>
+        <option value="Hotfix">Hotfix</option>
+        <option value="Rollback">Rollback</option>
+        <option value="Initial Deploy">Initial Deploy</option>
+      </select>
+      <button class="btn btn-primary" onclick="openChangeLogModal()">+ Add Change</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>App Name</th>
+            <th>Change Type</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Environment</th>
+            <th>Changed By</th>
+            <th>Approved By</th>
+            <th>Description</th>
+            <th>Rollback?</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="changeLogBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUMMARY TAB ===== -->
+<div class="tab-content" id="tab-summary">
+  <div class="container">
+    <h2 style="margin-bottom:20px;">Deployment Summary Dashboard</h2>
+    <div class="summary-grid" id="summaryDetail"></div>
+
+    <h3 style="margin: 28px 0 16px;">Environment Breakdown</h3>
+    <div class="table-wrapper" style="margin-bottom:28px;">
+      <table>
+        <thead><tr><th>Environment</th><th>Count</th><th>Apps</th></tr></thead>
+        <tbody id="envBreakdown"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin: 0 0 16px;">Owner Workload</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Owner</th><th>Total Apps</th><th>Live</th><th>In Progress</th></tr></thead>
+        <tbody id="ownerBreakdown"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP MODAL ===== -->
+<div class="modal-overlay" id="appModal">
+  <div class="modal">
+    <h2 id="modalTitle">Add New App</h2>
+    <form id="appForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>App Name *</label>
+          <input type="text" id="f_appName" required>
+        </div>
+        <div class="form-group">
+          <label>App Type</label>
+          <select id="f_appType">
+            <option value="Web App">Web App</option>
+            <option value="Mobile App">Mobile App</option>
+            <option value="API Service">API Service</option>
+            <option value="Desktop App">Desktop App</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Tech Stack</label>
+          <input type="text" id="f_techStack" placeholder="e.g. React + Node.js">
+        </div>
+        <div class="form-group">
+          <label>Environment</label>
+          <select id="f_environment">
+            <option value="Production">Production</option>
+            <option value="Development">Development</option>
+            <option value="Staging">Staging</option>
+            <option value="Planning">Planning</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f_status">
+            <option value="Live">Live</option>
+            <option value="Testing">Testing</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Planning">Planning</option>
+            <option value="Degraded">Degraded</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Deployment URL / Path</label>
+          <input type="text" id="f_deploymentUrl" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label>Server / Cloud</label>
+          <input type="text" id="f_serverCloud" placeholder="e.g. Vercel, AWS EC2">
+        </div>
+        <div class="form-group">
+          <label>Database</label>
+          <input type="text" id="f_database" placeholder="e.g. PostgreSQL">
+        </div>
+        <div class="form-group">
+          <label>App Owner</label>
+          <input type="text" id="f_appOwner" placeholder="e.g. Priyank Rajput">
+        </div>
+        <div class="form-group">
+          <label>Version</label>
+          <input type="text" id="f_version" placeholder="e.g. v1.2.0">
+        </div>
+        <div class="form-group">
+          <label>Git Repo</label>
+          <input type="text" id="f_repo" placeholder="https://github.com/...">
+        </div>
+        <div class="form-group">
+          <label>CI/CD</label>
+          <input type="text" id="f_ciCd" placeholder="e.g. GitHub Actions">
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="f_notes" placeholder="Additional notes..."></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('appModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CHANGELOG MODAL ===== -->
+<div class="modal-overlay" id="clModal">
+  <div class="modal">
+    <h2 id="clModalTitle">Add Change Log Entry</h2>
+    <form id="clForm">
+      <input type="hidden" id="cl_editId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="cl_date" required>
+        </div>
+        <div class="form-group">
+          <label>App Name *</label>
+          <input type="text" id="cl_appName" required>
+        </div>
+        <div class="form-group">
+          <label>Change Type</label>
+          <select id="cl_changeType">
+            <option value="Deployment">Deployment</option>
+            <option value="Hotfix">Hotfix</option>
+            <option value="Rollback">Rollback</option>
+            <option value="Initial Deploy">Initial Deploy</option>
+            <option value="Config Change">Config Change</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Environment</label>
+          <select id="cl_environment">
+            <option value="Production">Production</option>
+            <option value="Development">Development</option>
+            <option value="Staging">Staging</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>From Version</label>
+          <input type="text" id="cl_fromVersion" placeholder="v1.0.0">
+        </div>
+        <div class="form-group">
+          <label>To Version</label>
+          <input type="text" id="cl_toVersion" placeholder="v1.1.0">
+        </div>
+        <div class="form-group">
+          <label>Changed By</label>
+          <input type="text" id="cl_changedBy">
+        </div>
+        <div class="form-group">
+          <label>Approved By</label>
+          <input type="text" id="cl_approvedBy">
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="cl_description"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Rollback?</label>
+          <select id="cl_rollback">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('clModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== API HELPERS =====
+  async function api(url, method = 'GET', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+
+  // Map DB snake_case rows to frontend camelCase
+  function mapApp(row) {
+    return {
+      id: row.id,
+      appName: row.app_name || '',
+      appType: row.app_type || '',
+      techStack: row.tech_stack || '',
+      environment: row.environment || '',
+      deploymentUrl: row.deployment_url || '',
+      serverCloud: row.server_cloud || '',
+      database: row.database_used || '',
+      appOwner: row.app_owner || '',
+      status: row.status || '',
+      notes: row.notes || '',
+      version: row.version || '',
+      repo: row.repo || '',
+      ciCd: row.ci_cd || '',
+      lastUpdated: row.last_updated || ''
+    };
+  }
+
+  function mapChangeLog(row) {
+    return {
+      id: row.id,
+      date: row.change_date || '',
+      appName: row.app_name || '',
+      changeType: row.change_type || '',
+      fromVersion: row.from_version || '',
+      toVersion: row.to_version || '',
+      environment: row.environment || '',
+      changedBy: row.changed_by || '',
+      approvedBy: row.approved_by || '',
+      description: row.description || '',
+      rollback: row.rollback || false
+    };
+  }
+
+  // ===== DATA STORE =====
+  let data = { appRegistry: [], changeLog: [] };
+  let sortCol = 'id';
+  let sortDir = 'asc';
+  let loading = false;
+
+  async function fetchAllData() {
+    loading = true;
+    showToast('Loading...');
+    try {
+      const [apps, logs] = await Promise.all([
+        api('/api/apps'),
+        api('/api/changelog')
+      ]);
+      data.appRegistry = apps.map(mapApp);
+      data.changeLog = logs.map(mapChangeLog);
+    } catch (err) {
+      console.error('Failed to fetch data:', err);
+      showToast('Failed to load data from server');
+    }
+    loading = false;
+    renderRegistry();
+    renderChangeLog();
+    populateOwnerFilter();
+  }
+
+  // ===== TABS =====
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'registry') { document.getElementById('addBtn').style.display = ''; }
+      else { document.getElementById('addBtn').style.display = 'none'; }
+      if (tab.dataset.tab === 'summary') renderSummaryTab();
+    });
+  });
+
+  // ===== RENDER REGISTRY =====
+  function getStatusBadge(status) {
+    const s = (status || '').toLowerCase().replace(/\s+/g, '-');
+    const map = { 'live':'badge-live', 'testing':'badge-testing', 'in-progress':'badge-in-progress', 'planning':'badge-planning', 'degraded':'badge-degraded' };
+    return `<span class="badge ${map[s] || 'badge-testing'}">${status}</span>`;
+  }
+
+  function getEnvBadge(env) {
+    const e = (env || '').toLowerCase();
+    const map = { 'production':'env-production', 'development':'env-development', 'staging':'env-staging', 'planning':'env-planning' };
+    return `<span class="env-badge ${map[e] || 'env-development'}">${env}</span>`;
+  }
+
+  function getInitials(name) {
+    return (name || '?').split(/[\s&,]+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  function getAvatarColor(name) {
+    const colors = ['#6366f1','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#22c55e'];
+    let hash = 0;
+    for (let i = 0; i < (name||'').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  function renderRegistry() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const fStatus = document.getElementById('filterStatus').value;
+    const fEnv = document.getElementById('filterEnv').value;
+    const fOwner = document.getElementById('filterOwner').value;
+    const fType = document.getElementById('filterType').value;
+
+    let apps = data.appRegistry.filter(a => {
+      if (fStatus && a.status !== fStatus) return false;
+      if (fEnv && a.environment !== fEnv) return false;
+      if (fOwner && !a.appOwner.includes(fOwner)) return false;
+      if (fType && a.appType !== fType) return false;
+      if (search) {
+        const hay = Object.values(a).join(' ').toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    apps.sort((a, b) => {
+      let va = a[sortCol] || '', vb = b[sortCol] || '';
+      if (typeof va === 'number') return sortDir === 'asc' ? va - vb : vb - va;
+      va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+      return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+
+    const tbody = document.getElementById('registryBody');
+    tbody.innerHTML = apps.map(a => {
+      const urlCell = a.deploymentUrl && a.deploymentUrl.startsWith('http')
+        ? `<a href="${a.deploymentUrl}" target="_blank" class="url-link" title="${a.deploymentUrl}">${new URL(a.deploymentUrl).hostname}</a>`
+        : (a.deploymentUrl || '—');
+      return `<tr>
+        <td>${a.id}</td>
+        <td><strong>${a.appName}</strong></td>
+        <td>${a.appType}</td>
+        <td>${a.techStack || '—'}</td>
+        <td>${getEnvBadge(a.environment)}</td>
+        <td>${urlCell}</td>
+        <td>${a.serverCloud || '—'}</td>
+        <td>${a.database || '—'}</td>
+        <td><div class="owner-cell"><div class="avatar" style="background:${getAvatarColor(a.appOwner)}">${getInitials(a.appOwner)}</div>${a.appOwner || '—'}</div></td>
+        <td>${getStatusBadge(a.status)}</td>
+        <td>
+          <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="editApp(${a.id})">Edit</button>
+          <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="deleteApp(${a.id})">Del</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('recordCount').textContent = `${apps.length} of ${data.appRegistry.length} records shown`;
+    renderSummaryCards();
+  }
+
+  function renderSummaryCards() {
+    const apps = data.appRegistry;
+    const live = apps.filter(a => a.status === 'Live').length;
+    const testing = apps.filter(a => a.status === 'Testing').length;
+    const inProgress = apps.filter(a => a.status === 'In Progress').length;
+    const planning = apps.filter(a => a.status === 'Planning').length;
+
+    document.getElementById('summaryCards').innerHTML = `
+      <div class="summary-card"><div class="count">${apps.length}</div><div class="label">Total Apps</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--green)">${live}</div><div class="label">Live</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--yellow)">${testing}</div><div class="label">Testing</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--blue)">${inProgress}</div><div class="label">In Progress</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--purple)">${planning}</div><div class="label">Planning</div></div>
+    `;
+  }
+
+  // ===== RENDER CHANGE LOG =====
+  function getChangeBadge(type) {
+    const t = (type || '').toLowerCase();
+    if (t.includes('hotfix')) return `<span class="change-badge change-hotfix">${type}</span>`;
+    if (t.includes('rollback')) return `<span class="change-badge change-rollback">${type}</span>`;
+    if (t.includes('initial')) return `<span class="change-badge change-initial">${type}</span>`;
+    return `<span class="change-badge change-deployment">${type}</span>`;
+  }
+
+  function renderChangeLog() {
+    const search = document.getElementById('clSearchInput').value.toLowerCase();
+    const fType = document.getElementById('clFilterType').value;
+
+    let logs = data.changeLog.filter(c => {
+      if (fType && c.changeType !== fType) return false;
+      if (search) {
+        const hay = Object.values(c).join(' ').toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    logs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    document.getElementById('changeLogBody').innerHTML = logs.map(c => `<tr>
+      <td>${c.id}</td>
+      <td>${c.date}</td>
+      <td><strong>${c.appName}</strong></td>
+      <td>${getChangeBadge(c.changeType)}</td>
+      <td>${c.fromVersion || '—'}</td>
+      <td>${c.toVersion || '—'}</td>
+      <td>${getEnvBadge(c.environment)}</td>
+      <td>${c.changedBy || '—'}</td>
+      <td>${c.approvedBy || '—'}</td>
+      <td>${c.description || '—'}</td>
+      <td>${c.rollback ? '<span class="rollback-yes">YES</span>' : '<span class="rollback-no">No</span>'}</td>
+      <td><button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="deleteChangeLog(${c.id})">Del</button></td>
+    </tr>`).join('');
+  }
+
+  // ===== RENDER SUMMARY TAB =====
+  function renderSummaryTab() {
+    const apps = data.appRegistry;
+    const live = apps.filter(a => a.status === 'Live').length;
+    const testing = apps.filter(a => a.status === 'Testing').length;
+    const inProgress = apps.filter(a => a.status === 'In Progress').length;
+
+    document.getElementById('summaryDetail').innerHTML = `
+      <div class="summary-card"><div class="count">${apps.length}</div><div class="label">Total Apps</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--green)">${live}</div><div class="label">Live</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--yellow)">${testing}</div><div class="label">Testing</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--blue)">${inProgress}</div><div class="label">In Progress</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--orange)">${data.changeLog.length}</div><div class="label">Total Changes</div></div>
+      <div class="summary-card"><div class="count" style="color:var(--red)">${data.changeLog.filter(c=>c.rollback).length}</div><div class="label">Rollbacks</div></div>
+    `;
+
+    const envMap = {};
+    apps.forEach(a => {
+      const e = a.environment || 'Unknown';
+      if (!envMap[e]) envMap[e] = [];
+      envMap[e].push(a.appName);
+    });
+    document.getElementById('envBreakdown').innerHTML = Object.entries(envMap).map(([env, names]) =>
+      `<tr><td>${getEnvBadge(env)}</td><td>${names.length}</td><td>${names.join(', ')}</td></tr>`
+    ).join('');
+
+    const ownerMap = {};
+    apps.forEach(a => {
+      const o = a.appOwner || 'Unassigned';
+      if (!ownerMap[o]) ownerMap[o] = { total: 0, live: 0, inProgress: 0 };
+      ownerMap[o].total++;
+      if (a.status === 'Live') ownerMap[o].live++;
+      if (a.status === 'In Progress' || a.status === 'Testing') ownerMap[o].inProgress++;
+    });
+    document.getElementById('ownerBreakdown').innerHTML = Object.entries(ownerMap).map(([owner, stats]) =>
+      `<tr><td><div class="owner-cell"><div class="avatar" style="background:${getAvatarColor(owner)}">${getInitials(owner)}</div>${owner}</div></td><td>${stats.total}</td><td>${stats.live}</td><td>${stats.inProgress}</td></tr>`
+    ).join('');
+  }
+
+  // ===== POPULATE OWNER FILTER =====
+  function populateOwnerFilter() {
+    const owners = [...new Set(data.appRegistry.map(a => a.appOwner).filter(Boolean))];
+    const sel = document.getElementById('filterOwner');
+    sel.innerHTML = '<option value="">All Owners</option>' + owners.map(o => `<option value="${o}">${o}</option>`).join('');
+  }
+
+  // ===== SORTING =====
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortCol = col; sortDir = 'asc'; }
+      document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+      th.classList.add('sorted');
+      th.querySelector('.sort-icon').textContent = sortDir === 'asc' ? '\u25B4' : '\u25BE';
+      renderRegistry();
+    });
+  });
+
+  // ===== FILTERS =====
+  document.getElementById('searchInput').addEventListener('input', renderRegistry);
+  document.getElementById('filterStatus').addEventListener('change', renderRegistry);
+  document.getElementById('filterEnv').addEventListener('change', renderRegistry);
+  document.getElementById('filterOwner').addEventListener('change', renderRegistry);
+  document.getElementById('filterType').addEventListener('change', renderRegistry);
+  document.getElementById('clSearchInput').addEventListener('input', renderChangeLog);
+  document.getElementById('clFilterType').addEventListener('change', renderChangeLog);
+
+  // ===== MODALS =====
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  function openAddModal() {
+    document.getElementById('modalTitle').textContent = 'Add New App';
+    document.getElementById('appForm').reset();
+    document.getElementById('editId').value = '';
+    document.getElementById('appModal').classList.add('active');
+  }
+
+  function editApp(id) {
+    const app = data.appRegistry.find(a => a.id === id);
+    if (!app) return;
+    document.getElementById('modalTitle').textContent = 'Edit App';
+    document.getElementById('editId').value = id;
+    document.getElementById('f_appName').value = app.appName;
+    document.getElementById('f_appType').value = app.appType;
+    document.getElementById('f_techStack').value = app.techStack;
+    document.getElementById('f_environment').value = app.environment;
+    document.getElementById('f_status').value = app.status;
+    document.getElementById('f_deploymentUrl').value = app.deploymentUrl;
+    document.getElementById('f_serverCloud').value = app.serverCloud;
+    document.getElementById('f_database').value = app.database;
+    document.getElementById('f_appOwner').value = app.appOwner;
+    document.getElementById('f_version').value = app.version || '';
+    document.getElementById('f_repo').value = app.repo || '';
+    document.getElementById('f_ciCd').value = app.ciCd || '';
+    document.getElementById('f_notes').value = app.notes;
+    document.getElementById('appModal').classList.add('active');
+  }
+
+  async function deleteApp(id) {
+    if (!confirm('Delete this app?')) return;
+    try {
+      await api('/api/apps?id=' + id, 'DELETE');
+      data.appRegistry = data.appRegistry.filter(a => a.id !== id);
+      renderRegistry();
+      populateOwnerFilter();
+      showToast('App deleted');
+    } catch (err) {
+      showToast('Failed to delete app');
+    }
+  }
+
+  document.getElementById('appForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const editId = document.getElementById('editId').value;
+    const appData = {
+      appName: document.getElementById('f_appName').value,
+      appType: document.getElementById('f_appType').value,
+      techStack: document.getElementById('f_techStack').value,
+      environment: document.getElementById('f_environment').value,
+      status: document.getElementById('f_status').value,
+      deploymentUrl: document.getElementById('f_deploymentUrl').value,
+      serverCloud: document.getElementById('f_serverCloud').value,
+      database: document.getElementById('f_database').value,
+      appOwner: document.getElementById('f_appOwner').value,
+      version: document.getElementById('f_version').value,
+      repo: document.getElementById('f_repo').value,
+      ciCd: document.getElementById('f_ciCd').value,
+      notes: document.getElementById('f_notes').value,
+    };
+
+    try {
+      if (editId) {
+        appData.id = parseInt(editId);
+        await api('/api/apps', 'PUT', appData);
+      } else {
+        await api('/api/apps', 'POST', appData);
+      }
+      closeModal('appModal');
+      showToast(editId ? 'App updated' : 'App added');
+      await fetchAllData();
+    } catch (err) {
+      showToast('Failed to save app');
+    }
+  });
+
+  // ===== CHANGELOG MODAL =====
+  function openChangeLogModal() {
+    document.getElementById('clModalTitle').textContent = 'Add Change Log Entry';
+    document.getElementById('clForm').reset();
+    document.getElementById('cl_editId').value = '';
+    document.getElementById('cl_date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('clModal').classList.add('active');
+  }
+
+  async function deleteChangeLog(id) {
+    if (!confirm('Delete this change log entry?')) return;
+    try {
+      await api('/api/changelog?id=' + id, 'DELETE');
+      data.changeLog = data.changeLog.filter(c => c.id !== id);
+      renderChangeLog();
+      showToast('Change log entry deleted');
+    } catch (err) {
+      showToast('Failed to delete entry');
+    }
+  }
+
+  document.getElementById('clForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const entry = {
+      date: document.getElementById('cl_date').value,
+      appName: document.getElementById('cl_appName').value,
+      changeType: document.getElementById('cl_changeType').value,
+      fromVersion: document.getElementById('cl_fromVersion').value,
+      toVersion: document.getElementById('cl_toVersion').value,
+      environment: document.getElementById('cl_environment').value,
+      changedBy: document.getElementById('cl_changedBy').value,
+      approvedBy: document.getElementById('cl_approvedBy').value,
+      description: document.getElementById('cl_description').value,
+      rollback: document.getElementById('cl_rollback').value === 'true'
+    };
+
+    try {
+      await api('/api/changelog', 'POST', entry);
+      closeModal('clModal');
+      showToast('Change log entry added');
+      await fetchAllData();
+    } catch (err) {
+      showToast('Failed to save entry');
+    }
+  });
+
+  // ===== EXPORT =====
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'deployment_tracker_' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+    showToast('JSON exported');
+  }
+
+  function exportCSV() {
+    const headers = ['ID','App Name','App Type','Tech Stack','Environment','Deployment URL','Server/Cloud','Database','App Owner','Status','Version','Repo','CI/CD','Notes','Last Updated'];
+    const rows = data.appRegistry.map(a => [a.id, a.appName, a.appType, a.techStack, a.environment, a.deploymentUrl, a.serverCloud, a.database, a.appOwner, a.status, a.version, a.repo, a.ciCd, a.notes, a.lastUpdated]);
+    const csv = [headers, ...rows].map(r => r.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'deployment_tracker_' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+    showToast('CSV exported');
+  }
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ===== CLOSE MODALS ON OVERLAY CLICK =====
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('active');
+    });
+  });
+
+  // ===== KEYBOARD SHORTCUT =====
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+  });
+
+  // ===== INIT — Load from Neon DB =====
+  fetchAllData();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs.google.com)",
+      "Bash(pip3 install:*)",
+      "Bash(npm install:*)",
+      "Bash(DATABASE_URL=\"postgresql://neondb_owner:npg_Vwozs5uSGrL4@ep-silent-cloud-amk3jgrt-pooler.c-5.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require\" node -e \":*)"
+    ]
+  }
+}
