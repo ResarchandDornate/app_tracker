@@ -405,172 +405,76 @@
       margin-top: 12px;
     }
 
-    /* Tree Diagram */
+    /* Tree Canvas */
     .tree-controls {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
     .tree-container {
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-      padding: 20px 0 40px;
-    }
-
-    .tree {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .tree-root {
-      background: var(--accent);
-      color: white;
-      padding: 14px 28px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 0;
       position: relative;
-      box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+      width: 100%;
+      height: calc(100vh - 200px);
+      min-height: 500px;
+      background: radial-gradient(ellipse at center, #131620 0%, #0f1117 70%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
     }
 
-    .tree-connector-vertical {
-      width: 2px;
-      height: 40px;
-      background: var(--border);
+    .tree-canvas {
+      width: 100%;
+      height: 100%;
     }
 
-    .tree-branches {
-      display: flex;
-      gap: 0;
-      position: relative;
-      justify-content: center;
-    }
-
-    .tree-branches::before {
-      content: '';
+    .tree-tooltip {
       position: absolute;
-      top: 0;
-      height: 2px;
-      background: var(--border);
-      left: calc(50% / var(--branch-count) + 40px);
-      right: calc(50% / var(--branch-count) + 40px);
-    }
-
-    .tree-branch {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 180px;
-      padding: 0 12px;
-      position: relative;
-    }
-
-    .tree-branch::before {
-      content: '';
-      width: 2px;
-      height: 24px;
-      background: var(--border);
-    }
-
-    .tree-group {
+      pointer-events: none;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 18px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      min-width: 150px;
-      position: relative;
-    }
-
-    .tree-group .group-count {
-      display: inline-block;
-      background: var(--accent);
-      color: white;
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
-      line-height: 22px;
-      font-size: 11px;
-      margin-left: 6px;
-      font-weight: 700;
-    }
-
-    .tree-children-connector {
-      width: 2px;
-      height: 16px;
-      background: var(--border);
-    }
-
-    .tree-children {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .tree-node {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      min-width: 150px;
-      text-align: center;
-      transition: all 0.2s;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .tree-node:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 16px rgba(99,102,241,0.2);
-    }
-
-    .tree-node.clickable {
-      cursor: pointer;
-    }
-
-    .tree-node .node-name {
       font-size: 12px;
-      font-weight: 600;
       color: var(--text);
-    }
-
-    .tree-node .node-meta {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .tree-node .node-status {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .tree-node .node-status.st-live { background: var(--green); box-shadow: 0 0 6px var(--green); }
-    .tree-node .node-status.st-testing { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
-    .tree-node .node-status.st-in-progress { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
-    .tree-node .node-status.st-planning { background: var(--purple); box-shadow: 0 0 6px var(--purple); }
-    .tree-node .node-status.st-degraded { background: var(--red); box-shadow: 0 0 6px var(--red); }
-
-    .tree-node .link-icon {
-      font-size: 11px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
       opacity: 0;
       transition: opacity 0.2s;
-      color: var(--accent);
+      z-index: 50;
+      max-width: 280px;
+      backdrop-filter: blur(12px);
     }
-    .tree-node:hover .link-icon { opacity: 1; }
+    .tree-tooltip.visible { opacity: 1; }
+    .tree-tooltip .tt-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .tree-tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 3px; }
+    .tree-tooltip .tt-label { color: var(--text-muted); }
+    .tree-tooltip .tt-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 10px;
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+    }
+    .tree-tooltip .tt-url { color: var(--accent); font-size: 11px; margin-top: 8px; word-break: break-all; }
+
+    .tree-legend {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .tree-legend .leg-item { display: flex; align-items: center; gap: 5px; }
+    .tree-legend .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .tree-stats {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
 
     @media (max-width: 768px) {
       .header { padding: 16px; }
@@ -707,8 +611,19 @@
         <option value="status">Status</option>
         <option value="appOwner">Owner</option>
       </select>
+      <span style="font-size:11px;color:var(--text-muted);margin-left:auto;">Drag to move &bull; Hover for details &bull; Click app to open URL</span>
     </div>
-    <div class="tree-container" id="treeContainer"></div>
+    <div class="tree-container" id="treeContainer">
+      <canvas class="tree-canvas" id="treeCanvas"></canvas>
+      <div class="tree-tooltip" id="treeTooltip"></div>
+      <div class="tree-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#22c55e;box-shadow:0 0 6px #22c55e"></div>Live</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#eab308;box-shadow:0 0 6px #eab308"></div>Testing</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#3b82f6;box-shadow:0 0 6px #3b82f6"></div>In Progress</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#a855f7;box-shadow:0 0 6px #a855f7"></div>Planning</div>
+      </div>
+      <div class="tree-stats" id="treeStats"></div>
+    </div>
   </div>
 </div>
 
@@ -1353,11 +1268,40 @@
     }
   });
 
-  // ===== TREE MAP =====
+  // ===== ANIMATED FORCE TREE =====
+  let treeAnim = null;
+
   function renderTreeMap() {
+    if (treeAnim) cancelAnimationFrame(treeAnim);
+
+    const canvas = document.getElementById('treeCanvas');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('treeTooltip');
+    const container = document.getElementById('treeContainer');
     const groupBy = document.getElementById('treeGroupBy').value;
     const apps = data.appRegistry;
-    const container = document.getElementById('treeContainer');
+
+    // Hi-DPI
+    const rect = container.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height;
+    const cx = W / 2, cy = H / 2;
+
+    // Stats
+    document.getElementById('treeStats').innerHTML =
+      `${apps.length} apps &bull; ${[...new Set(apps.map(a => a[groupBy] || 'Unassigned'))].length} groups`;
+
+    // Colors
+    const statusColors = {
+      'Live': '#22c55e', 'Testing': '#eab308', 'In Progress': '#3b82f6',
+      'Planning': '#a855f7', 'Degraded': '#ef4444'
+    };
+    const groupColors = ['#6366f1','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#22c55e','#eab308','#3b82f6'];
 
     // Group apps
     const groups = {};
@@ -1366,68 +1310,429 @@
       if (!groups[key]) groups[key] = [];
       groups[key].push(a);
     });
-
     const groupKeys = Object.keys(groups).sort();
 
-    // Build tree HTML
-    let html = '<div class="tree">';
+    // Build nodes: root → groups → apps
+    const nodes = [];
+    const edges = [];
+    const particles = [];
 
-    // Root node
-    html += '<div class="tree-root">Ornate Deployment Tracker</div>';
-    html += '<div class="tree-connector-vertical"></div>';
+    // Root
+    const root = { id: 'root', label: 'Ornate', type: 'root', x: cx, y: cy, vx: 0, vy: 0, radius: 32, color: '#6366f1', fixed: true };
+    nodes.push(root);
 
-    // Branches
-    html += `<div class="tree-branches" style="--branch-count:${groupKeys.length}">`;
+    const groupRadius = Math.min(W, H) * 0.28;
+    const angleStep = (Math.PI * 2) / groupKeys.length;
 
-    // Horizontal connector line (done via SVG for accuracy)
-    html += `<svg style="position:absolute;top:0;left:0;width:100%;height:2px;overflow:visible;"><line x1="${groupKeys.length > 1 ? '50' : '50'}%" y1="0" x2="${groupKeys.length > 1 ? '50' : '50'}%" y2="0" stroke="transparent"/></svg>`;
+    groupKeys.forEach((key, gi) => {
+      const angle = angleStep * gi - Math.PI / 2;
+      const gColor = groupColors[gi % groupColors.length];
+      const gNode = {
+        id: 'g_' + gi, label: key, type: 'group', count: groups[key].length,
+        x: cx + Math.cos(angle) * groupRadius + (Math.random() - 0.5) * 20,
+        y: cy + Math.sin(angle) * groupRadius + (Math.random() - 0.5) * 20,
+        tx: cx + Math.cos(angle) * groupRadius,
+        ty: cy + Math.sin(angle) * groupRadius,
+        vx: 0, vy: 0, radius: 22, color: gColor, groupIndex: gi
+      };
+      nodes.push(gNode);
+      edges.push({ from: root, to: gNode, color: gColor });
 
-    // Draw the horizontal connector manually
-    if (groupKeys.length > 1) {
-      html += `<svg class="tree-h-line" style="position:absolute;top:0;left:0;width:100%;height:2px;pointer-events:none;">
-        <line x1="${100 / (groupKeys.length * 2)}%" y1="1" x2="${100 - 100 / (groupKeys.length * 2)}%" y2="1" stroke="#2e3347" stroke-width="2"/>
-      </svg>`;
-    }
+      const childRadius = Math.min(120, 50 + groups[key].length * 12);
+      const childAngleStep = (Math.PI * 2) / groups[key].length;
+      const childOffset = angle;
 
-    groupKeys.forEach(key => {
-      const groupApps = groups[key];
-
-      html += '<div class="tree-branch">';
-
-      // Group header
-      html += `<div class="tree-group">${key}<span class="group-count">${groupApps.length}</span></div>`;
-
-      // Connector to children
-      html += '<div class="tree-children-connector"></div>';
-
-      // App nodes
-      html += '<div class="tree-children">';
-      groupApps.forEach(app => {
-        const statusClass = 'st-' + (app.status || '').toLowerCase().replace(/\s+/g, '-');
+      groups[key].forEach((app, ai) => {
+        const ca = childAngleStep * ai + childOffset;
+        const statusColor = statusColors[app.status] || '#6366f1';
         const hasUrl = app.deploymentUrl && app.deploymentUrl.startsWith('http');
-        const clickAttr = hasUrl
-          ? `onclick="window.open('${app.deploymentUrl.replace(/'/g, "\\'")}', '_blank')" class="tree-node clickable"`
-          : 'class="tree-node"';
-
-        html += `<div ${clickAttr} title="${hasUrl ? app.deploymentUrl : 'No URL available'}">
-          <span class="node-status ${statusClass}"></span>
-          <div>
-            <div class="node-name">${app.appName}</div>
-            <div class="node-meta">${app.appOwner || '—'}</div>
-          </div>
-          ${hasUrl ? '<span class="link-icon">&#x2197;</span>' : ''}
-        </div>`;
+        const aNode = {
+          id: 'a_' + app.id, label: app.appName, type: 'app', app: app,
+          x: gNode.tx + Math.cos(ca) * childRadius + (Math.random() - 0.5) * 30,
+          y: gNode.ty + Math.sin(ca) * childRadius + (Math.random() - 0.5) * 30,
+          tx: gNode.tx + Math.cos(ca) * childRadius,
+          ty: gNode.ty + Math.sin(ca) * childRadius,
+          vx: 0, vy: 0, radius: 14, color: statusColor, hasUrl: hasUrl,
+          groupColor: gColor, parentGroup: gNode
+        };
+        nodes.push(aNode);
+        edges.push({ from: gNode, to: aNode, color: gColor });
       });
-      html += '</div>'; // tree-children
-
-      html += '</div>'; // tree-branch
     });
 
-    html += '</div>'; // tree-branches
-    html += '</div>'; // tree
+    // Physics
+    let hoveredNode = null;
+    let dragNode = null;
+    let mouseX = 0, mouseY = 0;
+    let time = 0;
+    let introProgress = 0;
 
-    container.innerHTML = html;
+    function tick() {
+      time++;
+      introProgress = Math.min(1, introProgress + 0.018);
+      const ease = 1 - Math.pow(1 - introProgress, 3); // cubic ease out
+
+      nodes.forEach(n => {
+        if (n.fixed || n === dragNode) return;
+
+        // Spring to target position
+        if (n.tx !== undefined) {
+          n.vx += (n.tx - n.x) * 0.03;
+          n.vy += (n.ty - n.y) * 0.03;
+        }
+
+        // Repel from other nodes
+        nodes.forEach(m => {
+          if (m === n) return;
+          const dx = n.x - m.x, dy = n.y - m.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const minDist = (n.radius + m.radius) * 2.5;
+          if (dist < minDist) {
+            const force = (minDist - dist) / dist * 0.5;
+            n.vx += dx * force;
+            n.vy += dy * force;
+          }
+        });
+
+        // Keep in bounds
+        const pad = n.radius + 10;
+        if (n.x < pad) n.vx += 2;
+        if (n.x > W - pad) n.vx -= 2;
+        if (n.y < pad) n.vy += 2;
+        if (n.y > H - pad) n.vy -= 2;
+
+        // Gentle floating
+        n.vx += Math.sin(time * 0.01 + n.x * 0.01) * 0.02;
+        n.vy += Math.cos(time * 0.012 + n.y * 0.01) * 0.02;
+
+        // Damping
+        n.vx *= 0.92;
+        n.vy *= 0.92;
+        n.x += n.vx * ease;
+        n.y += n.vy * ease;
+      });
+
+      // Spawn particles along edges
+      if (time % 8 === 0 && introProgress > 0.5) {
+        const e = edges[Math.floor(Math.random() * edges.length)];
+        particles.push({
+          x: e.from.x, y: e.from.y,
+          tx: e.to.x, ty: e.to.y,
+          progress: 0, speed: 0.008 + Math.random() * 0.012,
+          color: e.color, alpha: 0.8
+        });
+      }
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.progress += p.speed;
+        p.x = p.x + (p.tx - p.x) * p.speed * 3;
+        p.y = p.y + (p.ty - p.y) * p.speed * 3;
+        if (p.progress >= 1) { particles.splice(i, 1); continue; }
+        // Re-target moving nodes
+        const edge = edges.find(e => e.color === p.color);
+        if (edge) { p.tx = edge.to.x; p.ty = edge.to.y; }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      const ease = 1 - Math.pow(1 - introProgress, 3);
+
+      // Background grid dots
+      ctx.globalAlpha = 0.08 * ease;
+      for (let x = 30; x < W; x += 40) {
+        for (let y = 30; y < H; y += 40) {
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(x, y, 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Edges with glow
+      edges.forEach(e => {
+        const alpha = 0.15 + (hoveredNode && (hoveredNode === e.from || hoveredNode === e.to) ? 0.35 : 0);
+        // Glow
+        ctx.save();
+        ctx.strokeStyle = e.color;
+        ctx.globalAlpha = alpha * 0.4 * ease;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(e.from.x, e.from.y);
+        // Curved edge
+        const mx = (e.from.x + e.to.x) / 2 + (e.from.y - e.to.y) * 0.1;
+        const my = (e.from.y + e.to.y) / 2 + (e.to.x - e.from.x) * 0.1;
+        ctx.quadraticCurveTo(mx, my, e.to.x, e.to.y);
+        ctx.stroke();
+        // Main line
+        ctx.globalAlpha = alpha * ease;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Particles
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = (1 - p.progress) * p.alpha * ease;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Nodes
+      nodes.forEach(n => {
+        const isHovered = hoveredNode === n;
+        const scale = isHovered ? 1.15 : 1;
+        const r = n.radius * scale;
+
+        ctx.save();
+        ctx.globalAlpha = ease;
+
+        if (n.type === 'root') {
+          // Root: gradient circle with pulse
+          const pulse = 1 + Math.sin(time * 0.05) * 0.04;
+          const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * pulse * 1.8);
+          grad.addColorStop(0, n.color + '40');
+          grad.addColorStop(1, n.color + '00');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r * pulse * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 12px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('ORNATE', n.x, n.y);
+        }
+        else if (n.type === 'group') {
+          // Group: rounded rect with count
+          const w = Math.max(90, ctx.measureText(n.label).width + 50);
+          const h = 36;
+
+          // Glow
+          if (isHovered) {
+            ctx.shadowColor = n.color;
+            ctx.shadowBlur = 20;
+          }
+
+          // Background
+          ctx.fillStyle = '#1a1d27';
+          ctx.strokeStyle = isHovered ? n.color : '#2e3347';
+          ctx.lineWidth = isHovered ? 2 : 1;
+          roundRect(ctx, n.x - w/2, n.y - h/2, w, h, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Label
+          ctx.fillStyle = '#e4e4e7';
+          ctx.font = '600 12px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.label, n.x - 10, n.y);
+
+          // Count badge
+          const bx = n.x + ctx.measureText(n.label).width / 2 + 4;
+          ctx.fillStyle = n.color;
+          ctx.beginPath();
+          ctx.arc(bx, n.y, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10px -apple-system, sans-serif';
+          ctx.fillText(n.count, bx, n.y + 0.5);
+        }
+        else if (n.type === 'app') {
+          // App node: circle with status glow
+          // Outer glow
+          const grad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, r * 2);
+          grad.addColorStop(0, n.color + '25');
+          grad.addColorStop(1, n.color + '00');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r * 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Main circle
+          ctx.fillStyle = isHovered ? '#242836' : '#1a1d27';
+          ctx.strokeStyle = isHovered ? n.color : '#2e3347';
+          ctx.lineWidth = isHovered ? 2 : 1;
+          if (isHovered) { ctx.shadowColor = n.color; ctx.shadowBlur = 16; }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Status dot
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Link indicator
+          if (n.hasUrl) {
+            ctx.fillStyle = isHovered ? n.color : '#4b5563';
+            ctx.font = '9px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('\u2197', n.x + r - 2, n.y - r + 5);
+          }
+
+          // Name below
+          ctx.fillStyle = isHovered ? '#fff' : '#9ca3af';
+          ctx.font = `${isHovered ? '600' : '500'} 10px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const name = n.label.length > 18 ? n.label.slice(0, 16) + '..' : n.label;
+          ctx.fillText(name, n.x, n.y + r + 6);
+        }
+
+        ctx.restore();
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function hitTest(mx, my) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        const dx = mx - n.x, dy = my - n.y;
+        const hitR = n.type === 'group' ? Math.max(50, n.radius + 20) : n.radius + 6;
+        if (dx * dx + dy * dy < hitR * hitR) return n;
+      }
+      return null;
+    }
+
+    // Mouse events
+    canvas.addEventListener('mousemove', e => {
+      const r = canvas.getBoundingClientRect();
+      mouseX = e.clientX - r.left;
+      mouseY = e.clientY - r.top;
+
+      if (dragNode) {
+        dragNode.x = mouseX;
+        dragNode.y = mouseY;
+        dragNode.tx = mouseX;
+        dragNode.ty = mouseY;
+        tooltip.classList.remove('visible');
+        return;
+      }
+
+      const hit = hitTest(mouseX, mouseY);
+      hoveredNode = hit;
+      canvas.style.cursor = hit ? (hit.type === 'app' && hit.hasUrl ? 'pointer' : 'grab') : 'default';
+
+      if (hit && hit.type === 'app') {
+        const app = hit.app;
+        const sColor = statusColors[app.status] || '#6366f1';
+        tooltip.innerHTML = `
+          <div class="tt-name">${app.appName}</div>
+          <div class="tt-row"><span class="tt-label">Type</span><span>${app.appType}</span></div>
+          <div class="tt-row"><span class="tt-label">Status</span><span class="tt-badge" style="background:${sColor}22;color:${sColor}">${app.status}</span></div>
+          <div class="tt-row"><span class="tt-label">Environment</span><span>${app.environment}</span></div>
+          <div class="tt-row"><span class="tt-label">Owner</span><span>${app.appOwner || '—'}</span></div>
+          <div class="tt-row"><span class="tt-label">Tech</span><span>${app.techStack || '—'}</span></div>
+          <div class="tt-row"><span class="tt-label">Server</span><span>${app.serverCloud || '—'}</span></div>
+          <div class="tt-row"><span class="tt-label">Database</span><span>${app.database || '—'}</span></div>
+          ${app.notes ? '<div class="tt-row"><span class="tt-label">Notes</span><span>' + app.notes + '</span></div>' : ''}
+          ${hit.hasUrl ? '<div class="tt-url">Click to open: ' + app.deploymentUrl + '</div>' : '<div class="tt-url" style="color:var(--text-muted)">No URL available</div>'}
+        `;
+        let tx = mouseX + 16, ty = mouseY - 10;
+        if (tx + 280 > W) tx = mouseX - 290;
+        if (ty + 200 > H) ty = mouseY - 200;
+        tooltip.style.left = tx + 'px';
+        tooltip.style.top = ty + 'px';
+        tooltip.classList.add('visible');
+      } else if (hit && hit.type === 'group') {
+        tooltip.innerHTML = `<div class="tt-name">${hit.label}</div><div class="tt-row"><span class="tt-label">Apps</span><span>${hit.count}</span></div>`;
+        tooltip.style.left = (mouseX + 16) + 'px';
+        tooltip.style.top = (mouseY - 10) + 'px';
+        tooltip.classList.add('visible');
+      } else {
+        tooltip.classList.remove('visible');
+      }
+    });
+
+    canvas.addEventListener('mousedown', e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const hit = hitTest(mx, my);
+      if (hit && hit.type !== 'root') {
+        dragNode = hit;
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      if (dragNode) {
+        canvas.style.cursor = 'default';
+        dragNode = null;
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      hoveredNode = null;
+      dragNode = null;
+      tooltip.classList.remove('visible');
+    });
+
+    canvas.addEventListener('click', e => {
+      if (dragNode) return;
+      const r = canvas.getBoundingClientRect();
+      const hit = hitTest(e.clientX - r.left, e.clientY - r.top);
+      if (hit && hit.type === 'app' && hit.hasUrl) {
+        window.open(hit.app.deploymentUrl, '_blank');
+      }
+    });
+
+    // Animation loop
+    function animate() {
+      tick();
+      draw();
+      treeAnim = requestAnimationFrame(animate);
+    }
+    animate();
   }
+
+  // Resize handler
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.getElementById('tab-treemap').classList.contains('active')) renderTreeMap();
+    }, 200);
+  });
 
   document.getElementById('treeGroupBy').addEventListener('change', renderTreeMap);
 
